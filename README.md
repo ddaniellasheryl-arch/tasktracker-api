@@ -18,12 +18,13 @@ curl -s localhost:5000/health   # {"status":"ok","version":"0.1.0"}
 Alternative: `./setup.sh --run` (checks Python >= 3.12, creates .venv, installs, starts).
 
 ## API
-| Method | Path | Description |
-|---|---|---|
-| GET | /health | service status and version |
-| GET | /tasks | list tasks |
-| POST | /tasks | create a task `{"title": "..."}` → 201 |
-| PATCH | /tasks/<id>/complete | mark a task as done |
+| Method | Path                   | Description                      |
+|--------|------------------------|----------------------------------|
+| GET    | `/health`              | status and version               |
+| GET    | `/tasks`               | list all tasks                   |
+| POST   | `/tasks`               | create a task (`{"title": ...}`) |
+| PATCH  | `/tasks/<id>/complete` | mark a task as done              |
+| DELETE | `/tasks/<id>`          | delete a task (204, or 404)      |
 
 ## Makefile targets
 | Target | Purpose |
