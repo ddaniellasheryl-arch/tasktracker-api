@@ -20,7 +20,7 @@ spec:
     spec:
       containers:
         - name: api
-          image: ghcr.io/ddaniellasheryl-arch/tasktracker-api:0.4.0
+          image: ghcr.io/ddaniellasheryl-arch/tasktracker-api:0.5.0
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8000
