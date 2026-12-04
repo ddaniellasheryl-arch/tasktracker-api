@@ -42,8 +42,6 @@ filelock==4.3.2
     #   cachecontrol
     #   python-discovery
     #   virtualenv
-html5lib==1.1
-    # via pip-audit
 identify==2.6.20
     # via pre-commit
 idna==3.21
@@ -78,7 +76,7 @@ pathspec==1.1.1
     # via black
 pip-api==0.0.35
     # via pip-audit
-pip-audit==2.7.3
+pip-audit==2.10.1
     # via -r requirements-dev.in
 pip-requirements-parser==32.0.1
     # via pip-audit
@@ -87,6 +85,7 @@ pip-tools==7.6.1
 platformdirs==4.14.9
     # via
     #   black
+    #   pip-audit
     #   virtualenv
 pluggy==1.7.0
     # via pytest
@@ -124,20 +123,18 @@ rich==15.0.0
     #   pip-audit
 ruff==0.6.9
     # via -r requirements-dev.in
-six==1.17.0
-    # via html5lib
 sortedcontainers==2.4.0
     # via cyclonedx-python-lib
 stevedore==5.10.0
     # via bandit
-toml==0.10.2
+tomli==2.5.0
+    # via pip-audit
+tomli-w==1.2.0
     # via pip-audit
 urllib3==2.8.0
     # via requests
 virtualenv==21.15.14
     # via pre-commit
-webencodings==0.6.1
-    # via html5lib
 wheel==0.48.0
     # via pip-tools
 
