@@ -46,7 +46,7 @@ def create_task():
         abort(400, description=str(exc))
     task = {"id": next(_ids), "title": title, "done": False}
     _tasks[task["id"]] = task
-    return jsonify(task), 200
+    return jsonify(task), 201
 
 
 @bp.patch("/<int:task_id>/complete")
