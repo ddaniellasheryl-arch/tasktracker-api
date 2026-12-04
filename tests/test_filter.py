@@ -1,14 +1,5 @@
 """Acceptance tests for story #2 - filter the list by status."""
 
-import pytest
-
-from app import create_app
-
-
-@pytest.fixture
-def client():
-    return create_app({"TESTING": True}).test_client()
-
 
 def test_filter_done_true_returns_only_done_tasks(client):
     done = client.post("/tasks", json={"title": "done"}).get_json()

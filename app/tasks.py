@@ -9,6 +9,13 @@ _tasks: dict[int, dict] = {}
 _ids = count(1)
 
 
+def reset_store() -> None:
+    """Empty the store and restart ids (used by the test suite)."""
+    global _ids
+    _tasks.clear()
+    _ids = count(1)
+
+
 @bp.get("")
 def list_tasks():
     tasks = list(_tasks.values())
