@@ -1,3 +1,22 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tasktracker-api"
+version = "0.2.0"
+description = "TaskTracker API - a small Flask REST service (SEAS DevOps)"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = ["flask==3.0.3"]
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.coverage.run]
+branch = true
+source = ["app"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
