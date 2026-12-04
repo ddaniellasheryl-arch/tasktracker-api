@@ -6,6 +6,20 @@ Semantic Versioning (https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-04
+### Added
+- Production container image: multi-stage, non-root (uid 1000), gunicorn, HEALTHCHECK, .dockerignore.
+- PostgreSQL store selected by DATABASE_URL (psycopg 3, parameterised queries); in-memory store otherwise.
+- Docker Compose stack (API + PostgreSQL) with health checks, service_healthy and a named volume.
+- CI image job: build with layer cache, Trivy scan, push to GHCR on main and version tags.
+- PostgreSQL integration tests run in CI through a service container.
+
+### Changed
+- Configuration read from the environment (APP_VERSION, LOG_LEVEL, DATABASE_URL).
+
+### Security
+- Upgrade Flask to 3.1.3 (PYSEC-2026-2151); patch libzstd1 in the image (CVE-2026-124851).
+
 ## [0.2.0] - 2026-12-04
 ### Added
 - GET /tasks/<id> returns one task, or 404 (#3).
@@ -26,6 +40,7 @@ Semantic Versioning (https://semver.org/spec/v2.0.0.html).
 - API section in the README, contribution guide, definition of done,
   issue and pull request templates.
 
-[Unreleased]: https://github.com/ddaniellasheryl-arch/tasktracker-api/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/ddaniellasheryl-arch/tasktracker-api/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/ddaniellasheryl-arch/tasktracker-api/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/ddaniellasheryl-arch/tasktracker-api/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/ddaniellasheryl-arch/tasktracker-api/releases/tag/v0.1.0

@@ -19,7 +19,9 @@ ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \
 # CVE-2026-124851 (HIGH): patched libzstd1 not yet in the upstream base image
 RUN apt-get update \
  && apt-get install -y --no-install-recommends --only-upgrade libzstd1 \
- && rm -rf /var/lib/apt/lists/*
+ && apt-get clean \
+ && rm -rf /var/lib/apt/lists/* /var/cache/apt/* /var/cache/debconf/*-old \
+      /var/log/apt /var/log/dpkg.log /var/lib/dpkg/*-old
 RUN useradd --create-home --uid 1000 app
 WORKDIR /home/app
 COPY --from=builder /opt/venv /opt/venv
