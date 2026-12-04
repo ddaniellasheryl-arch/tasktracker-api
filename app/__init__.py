@@ -35,6 +35,7 @@ def create_app(config: dict | None = None) -> Flask:
     def health():
         return {
             "status": "ok",
+            "service": "tasktracker-api",
             "version": app.config["VERSION"],
             "pod": socket.gethostname(),
         }

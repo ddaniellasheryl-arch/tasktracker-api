@@ -1,0 +1,89 @@
+name: CD
+on:
+  push:
+    tags: ["v*.*.*"]               # a release is a SemVer tag (as in CI)
+
+permissions:
+  contents: read
+  packages: read                   # pull the image published by CI
+
+concurrency:
+  group: cd                        # one deployment at a time...
+  cancel-in-progress: false        # ...and never cancelled half-way
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.v.outputs.tag }}
+      image: ${{ steps.v.outputs.image }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Version (v0.5.0 -> 0.5.0) and lower-case image name
+        id: v
+        run: |
+          echo "tag=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+          echo "image=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+      - name: Install kubeconform
+        run: |
+          BASE=https://github.com/yannh/kubeconform/releases/latest
+          curl -sSL "$BASE/download/kubeconform-linux-amd64.tar.gz" | tar xz kubeconform
+          sudo mv kubeconform /usr/local/bin/
+      - name: Validate the manifests (offline schemas)
+        run: kubeconform -strict -summary k8s/
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Wait for the image built by the CI workflow
+        env:
+          REF: ${{ steps.v.outputs.image }}:${{ steps.v.outputs.tag }}
+        run: |
+          for i in $(seq 1 40); do
+            docker manifest inspect "$REF" > /dev/null 2>&1 && exit 0
+            echo "waiting for $REF ($i/40)"; sleep 30
+          done
+          exit 1
+
+  deploy-staging:
+    needs: validate
+    runs-on: [self-hosted, kind]
+    environment:
+      name: staging                # approval 1
+      url: http://tasktracker.local/health
+    env:
+      TAG: ${{ needs.validate.outputs.tag }}
+      IMAGE: ${{ needs.validate.outputs.image }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Client-side dry run against the cluster
+        run: kubectl apply --dry-run=client -f k8s/
+      - name: Deploy the new version on the canary
+        run: make deploy-canary TAG="$TAG" KIMAGE="$IMAGE"
+      - name: Share of canary responses
+        run: sleep 10 && make canary-share
+
+  promote:
+    needs: [validate, deploy-staging]
+    runs-on: [self-hosted, kind]
+    environment: production        # approval 2, after looking at the canary
+    env:
+      TAG: ${{ needs.validate.outputs.tag }}
+      IMAGE: ${{ needs.validate.outputs.image }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Promote to the stable Deployment, retire the canary
+        run: make promote TAG="$TAG" KIMAGE="$IMAGE"
+      - name: Smoke test
+        run: curl -fsS http://tasktracker.local/health
