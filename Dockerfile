@@ -16,7 +16,8 @@ LABEL org.opencontainers.image.title="TaskTracker API" \
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \
     PATH="/opt/venv/bin:$PATH" \
     APP_VERSION=${APP_VERSION} LOG_LEVEL=INFO
-RUN useradd --create-home --uid 1000 app
+RUN useradd --create-home --uid 1000 app \
+ && python -m pip uninstall -y pip setuptools wheel 2>/dev/null; true
 WORKDIR /home/app
 COPY --from=builder /opt/venv /opt/venv
 COPY --chown=app:app app ./app
