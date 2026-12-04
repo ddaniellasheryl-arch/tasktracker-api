@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+  namespace: tasktracker
+  labels: {app: tasktracker-api}
+spec:
+  replicas: 3
+  revisionHistoryLimit: 5
+  selector:
+    matchLabels: {app: tasktracker-api, track: stable}
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1                     # one extra Pod at a time
+      maxUnavailable: 0               # capacity never drops
+  template:
+    metadata:
+      labels: {app: tasktracker-api, track: stable}
+    spec:
+      containers:
+        - name: api
+          image: ghcr.io/ddaniellasheryl-arch/tasktracker-api:0.3.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+          env:
+            - {name: WEB_CONCURRENCY, value: "2"}    # gunicorn workers
+          envFrom:
+            - configMapRef: {name: api-config}
+            - secretRef: {name: api-secret}
+          readinessProbe:
+            httpGet: {path: /health, port: 8000}
+            initialDelaySeconds: 3
+            periodSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet: {path: /health, port: 8000}
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          lifecycle:
+            preStop:                    # keep serving while the Pod is
+              exec:                     # removed from the endpoints
+                command: ["sleep", "5"]
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {cpu: 500m, memory: 256Mi}
