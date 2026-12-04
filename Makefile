@@ -16,11 +16,13 @@ run:                ## start the development server
 test: ## tests with coverage gate (fails under 80%)
 	$(PY) -m pytest --cov=app --cov-report=term-missing --cov-fail-under=80
 
-lint:               ## static checks (TP3)
-	.venv/bin/ruff check app tests && .venv/bin/black --check app tests
+lint: ## static checks, no modification
+	.venv/bin/ruff check app tests
+	.venv/bin/black --check app tests
 
-format:             ## auto-format the code
-	.venv/bin/black app tests && .venv/bin/ruff check --fix app tests
+format: ## rewrite files to the house style
+	.venv/bin/black app tests
+	.venv/bin/ruff check --fix app tests
 
 clean:              ## remove venv and caches
 	rm -rf .venv .pytest_cache .ruff_cache **/__pycache__
