@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: postgres
+  namespace: tasktracker
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate                   # never two servers on one data dir
+  selector:
+    matchLabels: {app: postgres}
+  template:
+    metadata:
+      labels: {app: postgres}
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:16-alpine
+          ports:
+            - containerPort: 5432
+          envFrom:
+            - secretRef: {name: db-secret}
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-U", "tasktracker", "-d", "tasktracker"]
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {cpu: 500m, memory: 512Mi}
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql/data
+      volumes:
+        - name: data
+          emptyDir: {}                # lab only: data die with the Pod
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres                     # DNS name used in DATABASE_URL
+  namespace: tasktracker
+spec:
+  selector: {app: postgres}
+  ports:
+    - port: 5432
+      targetPort: 5432

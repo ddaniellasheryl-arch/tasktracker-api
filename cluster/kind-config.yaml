@@ -1,0 +1,15 @@
+# One-node cluster; laptop port 80 is forwarded to the node,
+# where the ingress-nginx controller listens (hostPort).
+# Port 443 is NOT mapped: on this VM it is already used by the Wazuh
+# dashboard, and the lab only uses HTTP.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: tasktracker
+nodes:
+  - role: control-plane
+    labels:
+      ingress-ready: "true"       # nodeSelector used by ingress-nginx
+    extraPortMappings:
+      - containerPort: 80
+        hostPort: 80
+        protocol: TCP
