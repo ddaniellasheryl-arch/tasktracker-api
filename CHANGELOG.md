@@ -6,6 +6,12 @@ Semantic Versioning (https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-04
+### Added
+- GET /health returns the service name (`service`).
+- Continuous delivery: cd.yml deploys each release tag to Kubernetes as a canary, then promotes it, with approvals.
+- Kubernetes: probe script, blue-green manifests, canary Deployment, Makefile targets.
+
 ## [0.4.0] - 2026-12-04
 ### Added
 - GET /health also returns the name of the answering Pod (`pod`).
@@ -45,7 +51,8 @@ Semantic Versioning (https://semver.org/spec/v2.0.0.html).
 - API section in the README, contribution guide, definition of done,
   issue and pull request templates.
 
-[Unreleased]: https://github.com/ddaniellasheryl-arch/tasktracker-api/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/ddaniellasheryl-arch/tasktracker-api/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/ddaniellasheryl-arch/tasktracker-api/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/ddaniellasheryl-arch/tasktracker-api/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/ddaniellasheryl-arch/tasktracker-api/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/ddaniellasheryl-arch/tasktracker-api/compare/v0.1.0...v0.2.0

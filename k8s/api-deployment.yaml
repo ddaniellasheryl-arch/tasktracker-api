@@ -5,7 +5,7 @@ metadata:
   namespace: tasktracker
   labels: {app: tasktracker-api}
 spec:
-  replicas: 3
+  replicas: 9
   revisionHistoryLimit: 5
   selector:
     matchLabels: {app: tasktracker-api, track: stable}
@@ -20,7 +20,7 @@ spec:
     spec:
       containers:
         - name: api
-          image: ghcr.io/ddaniellasheryl-arch/tasktracker-api:0.3.0
+          image: ghcr.io/ddaniellasheryl-arch/tasktracker-api:0.4.0
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8000

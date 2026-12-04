@@ -1,4 +1,4 @@
-.PHONY: image up down logs scan help install run test lint format build clean sast audit ci
+.PHONY: k8s-validate load deploy-canary canary-share promote image up down logs scan help install run test lint format build clean sast audit ci
 .DEFAULT_GOAL := help
 PY := .venv/bin/python
 PIP := .venv/bin/pip
@@ -59,3 +59,33 @@ logs: ## follow the API logs
 
 scan: ## HIGH/CRITICAL vulnerabilities of the image
 	trivy image --severity HIGH,CRITICAL $(IMAGE):$(TAG)
+
+# ---- Kubernetes (TP6) ----
+NS     ?= tasktracker
+KIND   ?= tasktracker
+KIMAGE ?= ghcr.io/ddaniellasheryl-arch/tasktracker-api
+URL    ?= http://tasktracker.local/health
+K      := kubectl -n $(NS)
+
+k8s-validate: ## offline schema check, then client dry run
+	kubeconform -strict -summary k8s/
+	kubectl apply --dry-run=client -f k8s/
+
+load: ## check that $(KIMAGE):$(TAG) is published (the kind node pulls it from GHCR)
+	docker manifest inspect $(KIMAGE):$(TAG) >/dev/null
+
+deploy-canary: load ## TAG=x.y.z on the canary Deployment (1 Pod)
+	$(K) set image deployment/api-canary api=$(KIMAGE):$(TAG)
+	$(K) scale deployment/api-canary --replicas=1
+	$(K) rollout status deployment/api-canary --timeout=180s
+
+canary-share: ## which versions answer 50 requests
+	for i in $$(seq 1 50); do curl -s $(URL); echo; done \
+	  | jq -r .version | sort | uniq -c
+
+promote: load ## TAG=x.y.z on the 9 stable Pods, canary to 0
+	$(K) set image deployment/api api=$(KIMAGE):$(TAG)
+	$(K) annotate deployment/api --overwrite \
+	  kubernetes.io/change-cause="promote $(TAG)"
+	$(K) rollout status deployment/api --timeout=300s
+	$(K) scale deployment/api-canary --replicas=0

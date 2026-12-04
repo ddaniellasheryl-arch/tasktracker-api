@@ -11,3 +11,7 @@ def test_version_comes_from_environment(monkeypatch):
 
 def test_health_reports_pod(client):
     assert "pod" in client.get("/health").get_json()
+
+
+def test_health_reports_service(client):
+    assert client.get("/health").get_json()["service"] == "tasktracker-api"
