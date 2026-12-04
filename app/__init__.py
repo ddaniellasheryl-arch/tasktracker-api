@@ -1,4 +1,5 @@
 """TaskTracker API - application factory."""
+
 from flask import Flask
 
 from app.tasks import bp as tasks_bp
