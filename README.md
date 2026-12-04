@@ -23,6 +23,7 @@ Alternative: `./setup.sh --run` (checks Python >= 3.12, creates .venv, installs,
 | GET    | `/health`              | status and version                            |
 | GET    | `/tasks`               | list all tasks                                |
 | GET    | `/tasks?done=true`     | list only completed tasks (`false`: open ones) |
+| GET    | `/tasks/<id>`          | one task (200, or 404)                        |
 | POST   | `/tasks`               | create a task (`{"title": ...}`)              |
 | PATCH  | `/tasks/<id>/complete` | mark a task as done                           |
 | DELETE | `/tasks/<id>`          | delete a task (204, or 404)                   |
