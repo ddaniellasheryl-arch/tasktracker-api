@@ -6,6 +6,11 @@ Semantic Versioning (https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-04
+### Added
+- GET /health also returns the name of the answering Pod (`pod`).
+- Kubernetes manifests (kind cluster, namespace, ConfigMap, PostgreSQL, API Deployment, Service, Ingress).
+
 ## [0.3.0] - 2026-12-04
 ### Added
 - Production container image: multi-stage, non-root (uid 1000), gunicorn, HEALTHCHECK, .dockerignore.
@@ -40,7 +45,8 @@ Semantic Versioning (https://semver.org/spec/v2.0.0.html).
 - API section in the README, contribution guide, definition of done,
   issue and pull request templates.
 
-[Unreleased]: https://github.com/ddaniellasheryl-arch/tasktracker-api/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/ddaniellasheryl-arch/tasktracker-api/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/ddaniellasheryl-arch/tasktracker-api/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/ddaniellasheryl-arch/tasktracker-api/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/ddaniellasheryl-arch/tasktracker-api/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/ddaniellasheryl-arch/tasktracker-api/releases/tag/v0.1.0

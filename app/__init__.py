@@ -2,6 +2,7 @@
 
 import logging
 import os
+import socket
 from importlib.metadata import PackageNotFoundError, version
 
 from flask import Flask
@@ -32,7 +33,11 @@ def create_app(config: dict | None = None) -> Flask:
 
     @app.get("/health")
     def health():
-        return {"status": "ok", "version": app.config["VERSION"]}
+        return {
+            "status": "ok",
+            "version": app.config["VERSION"],
+            "pod": socket.gethostname(),
+        }
 
     app.logger.info("TaskTracker %s starting", app.config["VERSION"])
     return app
