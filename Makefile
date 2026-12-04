@@ -1,4 +1,4 @@
-.PHONY: help install run test lint format build clean
+.PHONY: help install run test lint format build clean sast audit ci
 .DEFAULT_GOAL := help
 PY := .venv/bin/python
 PIP := .venv/bin/pip
@@ -24,6 +24,14 @@ lint: ## static checks, no modification
 format: ## rewrite files to the house style
 	.venv/bin/black app tests
 	.venv/bin/ruff check --fix app tests
+
+sast: ## security linting of the application code
+	.venv/bin/bandit -r app -ll
+
+audit: ## known vulnerabilities in runtime dependencies
+	.venv/bin/pip-audit -r requirements.txt
+
+ci: lint test sast audit ## everything the pipeline checks
 
 build: lint test ## quality gates, then wheel in dist/
 	rm -rf dist build *.egg-info
