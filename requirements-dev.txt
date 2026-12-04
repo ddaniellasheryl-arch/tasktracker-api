@@ -6,7 +6,7 @@
 #
 bandit==1.7.10
     # via -r requirements-dev.in
-black==24.8.0
+black==26.10.1
     # via -r requirements-dev.in
 boolean-py==5.0
     # via license-expression
@@ -110,6 +110,8 @@ pytest-cov==5.0.0
     # via -r requirements-dev.in
 python-discovery==1.9.9
     # via virtualenv
+pytokens==0.4.1
+    # via black
 pyyaml==6.0.4
     # via
     #   bandit
