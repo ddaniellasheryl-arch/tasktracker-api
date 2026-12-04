@@ -13,8 +13,8 @@ install:            ## create venv and install runtime + dev dependencies
 run:                ## start the development server
 	.venv/bin/flask --app app run --debug
 
-test:               ## run the test suite (TP3)
-	$(PY) -m pytest -q
+test: ## tests with coverage gate (fails under 80%)
+	$(PY) -m pytest --cov=app --cov-report=term-missing --cov-fail-under=80
 
 lint:               ## static checks (TP3)
 	.venv/bin/ruff check app tests && .venv/bin/black --check app tests
