@@ -16,8 +16,10 @@ LABEL org.opencontainers.image.title="TaskTracker API" \
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \
     PATH="/opt/venv/bin:$PATH" \
     APP_VERSION=${APP_VERSION} LOG_LEVEL=INFO
-RUN useradd --create-home --uid 1000 app \
- && python -m pip uninstall -y pip setuptools wheel 2>/dev/null; true
+# apply Debian security fixes not yet in the upstream base image
+RUN apt-get update && apt-get upgrade -y --no-install-recommends \
+ && rm -rf /var/lib/apt/lists/*
+RUN useradd --create-home --uid 1000 app
 WORKDIR /home/app
 COPY --from=builder /opt/venv /opt/venv
 COPY --chown=app:app app ./app
