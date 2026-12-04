@@ -4,7 +4,7 @@
 #
 #    pip-compile --no-index --strip-extras requirements-dev.in
 #
-bandit==1.7.10
+bandit==1.9.4
     # via -r requirements-dev.in
 black==24.8.0
     # via -r requirements-dev.in
