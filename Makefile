@@ -1,4 +1,4 @@
-.PHONY: help install run test lint format build clean sast audit ci
+.PHONY: image up down logs scan help install run test lint format build clean sast audit ci
 .DEFAULT_GOAL := help
 PY := .venv/bin/python
 PIP := .venv/bin/pip
@@ -41,3 +41,21 @@ build: lint test ## quality gates, then wheel in dist/
 clean: ## remove venv, caches and build outputs
 	rm -rf .venv .pytest_cache .ruff_cache .coverage dist build *.egg-info
 	find . -name __pycache__ -type d -exec rm -rf {} +
+
+IMAGE ?= tasktracker-api
+TAG   ?= dev
+
+image: ## build the production image
+	docker build -t $(IMAGE):$(TAG) .
+
+up: ## start the stack (API + PostgreSQL)
+	docker compose up -d --build
+
+down: ## stop the stack, keep the data
+	docker compose down
+
+logs: ## follow the API logs
+	docker compose logs -f api
+
+scan: ## HIGH/CRITICAL vulnerabilities of the image
+	trivy image --severity HIGH,CRITICAL $(IMAGE):$(TAG)
