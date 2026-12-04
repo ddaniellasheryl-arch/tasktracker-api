@@ -1,3 +1,5 @@
+[![CI](https://github.com/ddaniellasheryl-arch/tasktracker-api/actions/workflows/ci.yml/badge.svg)](https://github.com/ddaniellasheryl-arch/tasktracker-api/actions/workflows/ci.yml)
+
 # TaskTracker API
 
 A small REST service that manages a to-do list (create, list, complete tasks, health check).
