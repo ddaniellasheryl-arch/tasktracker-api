@@ -23,10 +23,6 @@ jobs:
           cache-dependency-path: requirements*.txt
       - name: Install dev tools
         run: pip install -r requirements-dev.txt
-      - name: Show secret length (temporary)
-        env:
-          DEMO_TOKEN: ${{ secrets.DEMO_TOKEN }}
-        run: echo "token has ${#DEMO_TOKEN} characters"
       - name: Ruff
         run: ruff check app tests
       - name: Black
