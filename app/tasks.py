@@ -18,7 +18,6 @@ def reset_store() -> None:
     _ids = count(1)
 
 
-
 def _get_task_or_404(task_id: int) -> dict:
     task = _tasks.get(task_id)
     if task is None:
