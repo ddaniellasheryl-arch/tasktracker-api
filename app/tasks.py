@@ -66,3 +66,27 @@ def delete_task(task_id: int):
 @bp.get("/<int:task_id>")
 def get_task(task_id: int):
     return jsonify(_get_task_or_404(task_id))
+
+
+def _normalise(title: str) -> str:
+    """Collapse whitespace, drop control characters and cap the length."""
+    cleaned = []
+    previous_space = False
+    for char in title:
+        if char in "\t\r\n":
+            char = " "
+        if not char.isprintable():
+            continue
+        if char == " ":
+            if previous_space:
+                continue
+            previous_space = True
+        else:
+            previous_space = False
+        cleaned.append(char)
+    result = "".join(cleaned).strip()
+    if len(result) > 120:
+        result = result[:120].rstrip()
+    if result.isupper():
+        result = result.capitalize()
+    return result
