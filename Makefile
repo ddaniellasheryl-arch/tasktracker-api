@@ -1,4 +1,4 @@
-.PHONY: k8s-validate load deploy-canary canary-share promote image up down logs scan help install run test lint format build clean sast audit ci
+.PHONY: k8s-validate load deploy-canary canary-share promote image up down logs scan help install run test lint format build clean sast audit ci lock
 .DEFAULT_GOAL := help
 PY := .venv/bin/python
 PIP := .venv/bin/pip
@@ -89,3 +89,7 @@ promote: load ## TAG=x.y.z on the 9 stable Pods, canary to 0
 	  kubernetes.io/change-cause="promote $(TAG)"
 	$(K) rollout status deployment/api --timeout=300s
 	$(K) scale deployment/api-canary --replicas=0
+
+lock: ## Recompile the lock files from the .in files
+	.venv/bin/pip-compile --quiet requirements.in -o requirements.txt
+	.venv/bin/pip-compile --quiet requirements-dev.in -o requirements-dev.txt

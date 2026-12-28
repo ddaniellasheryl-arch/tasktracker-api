@@ -40,6 +40,10 @@ class MemoryStore:
     def delete(self, task_id: int) -> bool:
         return self._tasks.pop(task_id, None) is not None
 
+    def reset(self) -> None:
+        self._tasks.clear()
+        self._ids = count(1)
+
 
 class PostgresStore:
     def __init__(self, url: str) -> None:
