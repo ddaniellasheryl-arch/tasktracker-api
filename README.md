@@ -30,6 +30,8 @@ Alternative: `./setup.sh --run` (checks Python >= 3.12, creates .venv, installs,
 | PATCH  | `/tasks/<id>/complete` | mark a task as done                           |
 | DELETE | `/tasks/<id>`          | delete a task (204, or 404)                   |
 
+Invalid requests return `400` with a message in the body: `POST /tasks` rejects a blank, non-string or over-120-character title, and `GET /tasks?done=` accepts only `true` or `false`.
+
 ## Makefile targets
 | Target | Purpose |
 |---|---|
