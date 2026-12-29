@@ -27,7 +27,8 @@ jobs:
       - name: Install kubeconform
         run: |
           BASE=https://github.com/yannh/kubeconform/releases/latest
-          curl -sSL "$BASE/download/kubeconform-linux-amd64.tar.gz" | tar xz kubeconform
+          curl -sSL "$BASE/download/kubeconform-linux-amd64.tar.gz" |
+          tar xz kubeconform
           sudo mv kubeconform /usr/local/bin/
       - name: Validate the manifests (offline schemas)
         run: kubeconform -strict -summary k8s/
