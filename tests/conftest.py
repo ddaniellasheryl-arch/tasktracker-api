@@ -3,12 +3,16 @@
 import pytest
 
 from app import create_app
+from app.tasks import reset_store
 
 
 @pytest.fixture()
 def app():
-    """A fresh application with its own empty in-memory store."""
-    return create_app({"TESTING": True, "DATABASE_URL": None})
+    """A fresh application whose store is emptied before each test."""
+    app = create_app({"TESTING": True, "DATABASE_URL": None})
+    with app.app_context():
+        reset_store()
+    return app
 
 
 @pytest.fixture()

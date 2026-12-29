@@ -1,6 +1,6 @@
 """REST endpoints for tasks; the store is chosen by create_app()."""
 
-from flask import Blueprint, abort, current_app, jsonify, request
+from flask import Blueprint, abort, current_app, has_app_context, jsonify, request
 
 from app.services import ValidationError, validate_title
 
@@ -13,6 +13,12 @@ def _store():
 
 def _not_found(task_id: int):
     abort(404, description=f"task {task_id} not found")
+
+
+def reset_store() -> None:
+    """Empty the current app's store (tests only); a no-op outside an app."""
+    if has_app_context():
+        _store().reset()
 
 
 @bp.get("")
