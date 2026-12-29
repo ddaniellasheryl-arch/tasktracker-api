@@ -1,4 +1,4 @@
-.PHONY: k8s-validate load deploy-canary canary-share promote image up down logs scan help install run test lint format build clean sast audit ci lock
+.PHONY: k8s-validate load deploy-canary canary-share promote image up down logs scan help install run test lint format build clean sast audit ci lock cluster deploy rollback rollout-status
 .DEFAULT_GOAL := help
 PY := .venv/bin/python
 PIP := .venv/bin/pip
@@ -93,3 +93,19 @@ promote: load ## TAG=x.y.z on the 9 stable Pods, canary to 0
 lock: ## Recompile the lock files from the .in files
 	.venv/bin/pip-compile --quiet requirements.in -o requirements.txt
 	.venv/bin/pip-compile --quiet requirements-dev.in -o requirements-dev.txt
+cluster: ## Create the kind cluster
+	kind create cluster --name tasktracker --config cluster/kind-config.yaml
+
+deploy: ## Apply the manifests (the real Secret is created separately, never committed)
+	kubectl apply -f k8s/00-namespace.yaml
+	kubectl apply -f k8s/configmap.yaml
+	kubectl apply -f k8s/postgres.yaml
+	kubectl apply -f k8s/api-deployment.yaml
+	kubectl apply -f k8s/api-service.yaml
+	kubectl apply -f k8s/api-ingress.yaml
+
+rollback: ## Roll the api Deployment back to the previous revision
+	kubectl -n tasktracker rollout undo deployment/api
+
+rollout-status: ## Wait for the api Deployment rollout to finish
+	kubectl -n tasktracker rollout status deployment/api

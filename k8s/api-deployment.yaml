@@ -43,5 +43,5 @@ spec:
               exec:                     # removed from the endpoints
                 command: ["sleep", "5"]
           resources:
-            requests: {cpu: 100m, memory: 128Mi}
+            requests: {cpu: 50m, memory: 128Mi}
             limits: {cpu: 500m, memory: 256Mi}
