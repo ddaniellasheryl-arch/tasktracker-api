@@ -95,6 +95,10 @@ class PostgresStore:
             ).fetchone()
             return row is not None
 
+    def reset(self) -> None:
+        with self._connect() as conn:
+            conn.execute("TRUNCATE tasks RESTART IDENTITY")
+
 
 def make_store(url: str | None) -> MemoryStore | PostgresStore:
     return PostgresStore(url) if url else MemoryStore()
